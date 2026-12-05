@@ -76,7 +76,8 @@ void blended(vec3 q, out vec3 base, out float rough, out float metal, out float 
   vec3 b0; float r0, m0, h0; material(uPrevMat, q, b0, r0, m0, h0);
   material(uMat, q, base, rough, metal, h);
   // The new material sweeps in from below, like a mask growing.
-  float t = smoothstep(uBlend * 2.4 - 1.2 - .08, uBlend * 2.4 - 1.2 + .08, -q.y + .3 * fbm(q * 4.) - .15);
+  float edge = uBlend * 2.6 - 1.3;
+  float t = 1. - smoothstep(edge - .08, edge + .08, q.y + .3 * fbm(q * 4.) - .15);
   t = uBlend >= 1. ? 1. : t;
   base = mix(b0, base, t); rough = mix(r0, rough, t); metal = mix(m0, metal, t); h = mix(h0, h, t);
 }
@@ -212,7 +213,10 @@ void main(){
   }
   press(document.querySelector('[data-group=mat]'), 'mat', m => {
     if (m === state.mat) return;
-    state.prev = state.blendStart >= 0 ? state.mat : state.mat; state.mat = m; state.blendStart = performance.now();
+    // Switched again mid-sweep: start from whichever material covers more of the sphere.
+    const now = performance.now();
+    if (state.blendStart < 0 || now - state.blendStart > 450) state.prev = state.mat;
+    state.mat = m; state.blendStart = now;
   });
   press(document.querySelector('[data-group=view]'), 'view', v => { state.view = v; dirty = true; });
 

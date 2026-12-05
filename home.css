@@ -1,7 +1,7 @@
 /* antonbroman.com's landing page: a document, led by the work. One typeface (Atkinson
    Hyperlegible Next, self-hosted, SIL Open Font License), black on white, links underlined,
-   no cards or effects. The only dark surface is the material viewer's plate, the grey of
-   SlatePaint's 3D view, and the only color is the work's own. Other pages keep style.css. */
+   no cards or effects. The material viewer's sphere stands on the page itself, and the only
+   color is the work's own. Other pages keep style.css. */
 @font-face { font-family: "Atkinson Next"; font-weight: 200 800; font-style: normal; font-display: swap;
   src: url(fonts/atkinson-next.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -41,7 +41,7 @@ h3 { font-size: 20px; margin-bottom: 6px; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 700; margin-top: 28px; }
 
 .viewport { margin: 0; }
-.plate { position: relative; background: var(--plate); aspect-ratio: 1; }
+.plate { position: relative; aspect-ratio: 1; }
 #ball, .ball-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ball-fallback { object-fit: contain; padding: 30%; }
 .toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; }
