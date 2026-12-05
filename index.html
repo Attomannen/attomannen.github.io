@@ -10,9 +10,13 @@
 <meta property="og:image" content="https://antonbroman.com/images/props.jpg">
 <link rel="icon" href="images/slatepaint-icon.png">
 <link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=6">
+<link rel="stylesheet" href="home.css?v=7">
 </head>
 <body>
+<nav class="site-nav" aria-label="Site">
+  <a class="home" href="./">Anton Broman</a>
+  <span class="sections"><a href="#art">Art</a><a href="#slatepaint">SlatePaint</a><a href="#code">Programming</a><a href="#about">About</a><a href="#contact">Contact</a></span>
+</nav>
 <main>
   <header class="intro">
     <div class="intro-text">
@@ -22,7 +26,8 @@
       <p class="links">
         <a href="https://www.artstation.com/attomannen" rel="me">Art on ArtStation</a>
         <a href="#code">Programming</a>
-        <a href="mailto:antonemanuel.broman@gmail.com">Email</a>
+        <a href="https://www.linkedin.com/in/antonbroman/" rel="me">LinkedIn</a>
+        <a href="#contact">Contact</a>
       </p>
     </div>
 
@@ -115,9 +120,19 @@
     </article>
   </section>
 
+  <section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <p>I'm Anton Broman, an environment artist and programmer in Stockholm. I model, sculpt, bake and texture props and scenes for games, and I write the tools I'd like to have for that work. The biggest of them is SlatePaint, which I design, program and publish on my own.</p>
+  </section>
+
   <section id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
-    <p>Write to me about work, my apps or anything else: <a href="mailto:antonemanuel.broman@gmail.com">antonemanuel.broman@gmail.com</a></p>
+    <p>Write to me about work, my apps or anything else.</p>
+    <dl class="reach">
+      <dt>Email</dt><dd><a href="mailto:antonemanuel.broman@gmail.com">antonemanuel.broman@gmail.com</a></dd>
+      <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/antonbroman/" rel="me">linkedin.com/in/antonbroman</a></dd>
+      <dt>ArtStation</dt><dd><a href="https://www.artstation.com/attomannen" rel="me">artstation.com/attomannen</a></dd>
+    </dl>
   </section>
 </main>
 
