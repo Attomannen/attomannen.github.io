@@ -1,12 +1,17 @@
 // The landing page's material ball: a sphere shaded with procedural PBR materials in a
 // fragment shader (WebGL 1, no libraries), its channels viewable one by one as in a texture
 // painter. It draws only while on screen, holds still under Reduce Motion, and leaves the
-// app icon in its place where WebGL isn't there.
+// app icon in its place where WebGL isn't there. It starts once the page has loaded and its
+// shader is compiled off the main thread where the browser can, and it's kept cheap: the
+// height's slope comes from screen derivatives (one material evaluation a pixel, not four),
+// the outgoing material is only evaluated during a sweep, at most 1.5 pixels per CSS pixel
+// and 30 frames a second. Drawn at full cost, slower GPUs fell behind, the page stalled with
+// them and the ball showed bands of different frames.
 (() => {
   const canvas = document.getElementById('ball');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const gl = canvas && canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+  const gl = canvas && canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) {
     if (canvas) { canvas.hidden = true; document.querySelector('.ball-fallback').hidden = false; }
     document.querySelectorAll('.toggles, .viewport figcaption').forEach(el => el.hidden = true);
@@ -14,14 +19,17 @@
   }
 
   const vertex = `attribute vec2 p; varying vec2 uv; void main(){ uv = p; gl_Position = vec4(p, 0., 1.); }`;
-  const fragment = `
+  const derivatives = !!gl.getExtension('OES_standard_derivatives');
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  const fragment = (derivatives ? '#extension GL_OES_standard_derivatives : enable\n#define DERIVATIVES\n' : '') + `
 precision highp float;
 varying vec2 uv;
 uniform float uTime, uMat, uPrevMat, uBlend, uView, uPixel;
 uniform vec3 uLight;
 uniform float uSpin;
 
-float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+// A hash without sin: sin of large numbers is imprecise on some GPUs.
+float hash(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float noise(vec3 x){
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
@@ -73,15 +81,17 @@ void material(float m, vec3 q, out vec3 base, out float rough, out float metal, 
   }
 }
 void blended(vec3 q, out vec3 base, out float rough, out float metal, out float h){
-  vec3 b0; float r0, m0, h0; material(uPrevMat, q, b0, r0, m0, h0);
   material(uMat, q, base, rough, metal, h);
+  if (uBlend >= 1.) return;
+  vec3 b0; float r0, m0, h0; material(uPrevMat, q, b0, r0, m0, h0);
   // The new material sweeps in from below, like a mask growing.
   float edge = uBlend * 2.6 - 1.3;
   float t = 1. - smoothstep(edge - .08, edge + .08, q.y + .3 * fbm(q * 4.) - .15);
-  t = uBlend >= 1. ? 1. : t;
   base = mix(b0, base, t); rough = mix(r0, rough, t); metal = mix(m0, metal, t); h = mix(h0, h, t);
 }
+#ifndef DERIVATIVES
 float heightAt(vec3 q){ vec3 b; float r, m, h; blended(q, b, r, m, h); return h; }
+#endif
 
 mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0, -s, 0, 1, 0, s, 0, c); }
 vec3 env(vec3 r, float rough){
@@ -106,8 +116,16 @@ void main(){
   vec3 base; float rough, metal, h; blended(q, base, rough, metal, h);
 
   // Height into the normal: the height's slope across the surface tilts it.
+#ifdef DERIVATIVES
+  // The surface gradient from screen derivatives (Mikkelsen's bump mapping).
+  vec3 dpx = dFdx(q), dpy = dFdy(q);
+  vec3 r1 = cross(dpy, nq), r2 = cross(nq, dpx);
+  float det = dot(dpx, r1);
+  vec3 g = abs(det) > 1e-12 ? (dFdx(h) * r1 + dFdy(h) * r2) / det : vec3(0.);
+#else
   float e = .004;
   vec3 g = vec3(heightAt(q + vec3(e,0,0)) - h, heightAt(q + vec3(0,e,0)) - h, heightAt(q + vec3(0,0,e)) - h) / e;
+#endif
   g -= dot(g, nq) * nq;
   vec3 nb = normalize(nq - g * .018);
 
@@ -135,43 +153,58 @@ void main(){
   gl_FragColor = vec4(col * edge, edge);
 }`;
 
-  function shader(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  }
-  let program;
-  try {
-    program = gl.createProgram();
-    gl.attachShader(program, shader(gl.VERTEX_SHADER, vertex));
-    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  } catch (err) {
+  function fallBack(err) {
     console.warn(err); canvas.hidden = true; document.querySelector('.ball-fallback').hidden = false;
     document.querySelectorAll('.toggles, .viewport figcaption').forEach(el => el.hidden = true);
-    return;
   }
+  // Start after the page has loaded, so text and pictures come first.
+  const start = () => (window.requestIdleCallback || setTimeout)(compile, { timeout: 1500 });
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+
+  let program, vs, fs;
+  function compile() {
+    vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, vertex); gl.compileShader(vs);
+    fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, fragment); gl.compileShader(fs);
+    program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    // With parallel compiling, asking for the status before it's done would block: wait for it.
+    const poll = () => {
+      if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return setTimeout(poll, 50);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        return fallBack(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(program));
+      }
+      setup();
+    };
+    poll();
+  }
+
+  let U, ready = false;
+  function setup() {
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u = name => gl.getUniformLocation(program, name);
-  const U = { time: u('uTime'), mat: u('uMat'), prev: u('uPrevMat'), blend: u('uBlend'), view: u('uView'),
+  U = { time: u('uTime'), mat: u('uMat'), prev: u('uPrevMat'), blend: u('uBlend'), view: u('uView'),
               pixel: u('uPixel'), light: u('uLight'), spin: u('uSpin') };
+  ready = true; canvas.classList.add('ready'); dirty = true; wake();
+  }
 
   const state = { mat: 0, prev: 0, blendStart: -1, view: 0, spin: .6, light: [.6, .55, .75], target: [.6, .55, .75] };
-  let visible = true, frame = 0, last = performance.now(), dirty = true;
+  let visible = true, frame = 0, last = performance.now(), dirty = true, drawn = 0;
 
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const size = Math.round(canvas.clientWidth * dpr);
     if (size && canvas.width !== size) { canvas.width = canvas.height = size; dirty = true; }
   }
 
   function draw(now) {
     frame = 0;
+    // 30 frames a second is plenty for a slow turn.
+    if (now - drawn < 31 && !dirty) { frame = requestAnimationFrame(draw); return; }
+    drawn = now;
     const dt = Math.min((now - last) / 1000, .1); last = now;
     if (!still) state.spin += dt * .25;
     for (let i = 0; i < 3; i++) state.light[i] += (state.target[i] - state.light[i]) * Math.min(dt * 6, 1);
@@ -192,7 +225,7 @@ void main(){
     if (visible && (!still || settling || dirty)) frame = requestAnimationFrame(draw);
   }
   const normalize = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
-  const wake = () => { if (!frame && visible) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+  const wake = () => { if (ready && !frame && visible) { last = performance.now(); frame = requestAnimationFrame(draw); } };
 
   // The light follows the pointer over the hero; touches on the ball move it too.
   const hero = document.querySelector('.intro');
