@@ -2,87 +2,129 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anton Broman</title>
-<meta name="description" content="Anton Broman: game artist and programmer, maker of SlatePaint, a 3D texture painter for iPad.">
-<link rel="stylesheet" href="style.css?v=2">
+<meta name="description" content="Anton Broman, environment artist and programmer in Stockholm. Game art, and SlatePaint, a texture painting app for iPad.">
+<meta property="og:title" content="Anton Broman">
+<meta property="og:description" content="Environment artist and programmer in Stockholm.">
+<meta property="og:image" content="https://antonbroman.com/images/props.jpg">
+<link rel="icon" href="images/slatepaint-icon.png">
+<link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css?v=4">
 </head>
-<body class="home-page">
+<body>
 <main>
-  <nav aria-label="Site">
-    <a class="home" href="./" aria-current="page">Anton Broman</a>
-    <a href="#apps">Applications</a><a href="#code">Programming</a><a href="#art">Game art</a><a href="#about">About</a><a href="#contact">Contact</a>
-  </nav>
+  <header class="intro">
+    <div class="intro-text">
+      <h1>Anton Broman</h1>
+      <p class="role">Environment artist and programmer, Stockholm</p>
+      <p>I model, sculpt and texture props and scenes for games. I also write the software for that work, and lately most of my time has gone into <a href="slatepaint/">SlatePaint</a>, an app for baking and painting game textures on an iPad. It comes out on the App Store on 26 January 2027.</p>
+      <p class="links">
+        <a href="https://www.artstation.com/attomannen" rel="me">Art on ArtStation</a>
+        <a href="#code">Programming</a>
+        <a href="mailto:antonemanuel.broman@gmail.com">Email</a>
+      </p>
+    </div>
 
-  <header class="hero">
-    <h1>Anton Broman</h1>
-    <p class="intro">Game artist and programmer. I make tools for 3D artists, and the art they're made for.</p>
+    <figure class="viewport">
+      <div class="plate">
+        <canvas id="ball" width="520" height="520" aria-label="A sphere shaded with a procedural material, drawn live."></canvas>
+        <img class="ball-fallback" src="images/slatepaint-icon.png" alt="" hidden>
+      </div>
+      <div class="toggles" data-group="mat" aria-label="Material">
+        <button type="button" data-mat="0" aria-pressed="true">Rusted iron</button>
+        <button type="button" data-mat="1" aria-pressed="false">Painted wood</button>
+        <button type="button" data-mat="2" aria-pressed="false">Gold</button>
+        <button type="button" data-mat="3" aria-pressed="false">Stone</button>
+      </div>
+      <div class="toggles small" data-group="view" aria-label="Channel">
+        <button type="button" data-view="0" aria-pressed="true">Lit</button>
+        <button type="button" data-view="1" aria-pressed="false">Base color</button>
+        <button type="button" data-view="2" aria-pressed="false">Roughness</button>
+        <button type="button" data-view="3" aria-pressed="false">Metallic</button>
+        <button type="button" data-view="4" aria-pressed="false">Normal</button>
+      </div>
+      <figcaption>Four materials written as a WebGL shader, the way SlatePaint's generators build them: noise, cells and a height that tilts the normal. The light follows your pointer.</figcaption>
+    </figure>
   </header>
 
-  <section id="apps" aria-labelledby="apps-title">
-    <h2 id="apps-title">Applications</h2>
-    <div class="tiles">
-      <a class="tile" href="slatepaint/">
-        <!-- The SlatePaint icon or a screenshot: images/slatepaint.jpg, 16:10. -->
-        <span class="tile-image tile-placeholder" aria-hidden="true">SlatePaint</span>
-        <span class="tile-body">
-          <strong>SlatePaint</strong>
-          <span>3D texture painting and baking for iPad and Apple Pencil. On the App Store 26 January 2027.</span>
-          <span class="tile-meta">iPadOS · Swift, Metal</span>
-        </span>
+  <section id="art" aria-labelledby="art-title">
+    <h2 id="art-title">Art</h2>
+
+    <article class="piece">
+      <h3>Mushroom house</h3>
+      <a class="art-lead" href="https://www.artstation.com/attomannen" rel="me">
+        <img src="images/art/playroom.jpg" alt="A round playroom inside a mushroom: a spiral stair, a pendant lamp, toy blocks on a green rug and a small table set for a meal." width="1920" height="1080">
       </a>
+      <div class="art-grid">
+        <figure><img src="images/art/mushroom-house.jpg" alt="The mushroom house outside at night, a lit window, a swing hung from a branch and a mailbox." width="1400" height="1400" loading="lazy"><figcaption>Outside, at night.</figcaption></figure>
+        <div class="stack">
+          <figure><img src="images/art/bedroom.jpg" alt="The bedroom upstairs: a bed, a ladder to the floor above, a mirror and a flower-shaped ceiling lamp." width="1600" height="900" loading="lazy"><figcaption>The bedroom, one floor up.</figcaption></figure>
+          <figure><img src="images/art/playroom-close.jpg" alt="A teddy bear on the playroom floor seen from a toy's height, a wooden train in front." width="1600" height="900" loading="lazy"><figcaption>The playroom from a toy's height.</figcaption></figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="piece">
+      <h3>Autumn island</h3>
+      <a class="art-lead" href="https://www.artstation.com/attomannen" rel="me">
+        <img src="images/art/island.jpg" alt="A floating island at dusk with red autumn trees, dry grass, a dark pond and a small cart." width="1214" height="680" loading="lazy">
+      </a>
+    </article>
+
+    <p><a class="go" href="https://www.artstation.com/attomannen" rel="me">Both pieces on ArtStation</a></p>
+  </section>
+
+  <section id="slatepaint" aria-labelledby="sp-title">
+    <h2 id="sp-title"><img class="app-icon" src="images/slatepaint-icon.png" alt="" width="40" height="40">SlatePaint</h2>
+    <p>A texture painting app for iPad. You bring a low poly and a high poly, bake the mesh maps on the iPad's GPU, paint base color, roughness, metal, height and four more channels in layers with Apple Pencil, and export for Unreal, Unity, Godot or glTF. Free to try on your own models; one purchase unlocks clean exports. Out 26 January 2027.</p>
+    <figure class="wide">
+      <img src="images/props.jpg" alt="A radio, a bronze bust, a chest, a brass lantern and a camera, textured in SlatePaint." width="1800" height="1012" loading="lazy">
+      <figcaption>Free CC0 models, textured in SlatePaint for its App Store page.</figcaption>
+    </figure>
+    <div class="shots">
+      <img src="images/shot-paint.jpg?v=2" alt="Painting a chest with layers and smart materials." width="1300" height="860" loading="lazy">
+      <img src="images/shot-bake.jpg?v=2" alt="The Bake tab with a crate and its mesh map bakers." width="1300" height="860" loading="lazy">
+      <img src="images/shot-export.jpg?v=2" alt="The export sheet with engine presets." width="1300" height="860" loading="lazy">
     </div>
+    <p><a class="go" href="slatepaint/">More about SlatePaint</a> <a class="go" href="press/">Press kit</a></p>
   </section>
 
   <section id="code" aria-labelledby="code-title">
     <h2 id="code-title">Programming</h2>
-    <p class="section-intro">Tools, rendering and engine work.</p>
-    <div class="tiles">
-      <!-- One tile per project: a picture (images/<name>.jpg, 16:10), the name, a sentence
-           on what it does and what you did, and the tools. Link to a page, a video or the code. -->
-      <article class="tile">
-        <span class="tile-image tile-placeholder" aria-hidden="true">Project</span>
-        <span class="tile-body">
-          <strong>SlatePaint's renderer and baker</strong>
-          <span>A Metal renderer with programmable blending for layered PBR texturing, and a GPU ray-traced baker for normal, occlusion, curvature and thickness maps, measured against the industry's desktop tools.</span>
-          <span class="tile-meta">Swift · Metal · ray tracing</span>
-        </span>
-      </article>
-      <article class="tile">
-        <span class="tile-image tile-placeholder" aria-hidden="true">Project</span>
-        <span class="tile-body">
-          <strong>Automatic UV unwrapping</strong>
-          <span>Seams placed where they show least, LSCM and SLIM flattening, and a packer that covers about three quarters of the texture on average.</span>
-          <span class="tile-meta">Swift · geometry processing</span>
-        </span>
-      </article>
-    </div>
-  </section>
+    <p>Most of what I've written lately is inside SlatePaint, in Swift, Metal and a little C. Some parts I'm happy with:</p>
 
-  <section id="art" aria-labelledby="art-title">
-    <h2 id="art-title">Game art</h2>
-    <p class="section-intro">Models, sculpts and textures.</p>
-    <!-- One figure per piece: images/art/<name>.jpg (any size; the grid crops to 4:3, the
-         full image opens on click), with a caption naming the piece and the tools. -->
-    <div class="gallery">
-      <figure class="tile-placeholder art"><figcaption>Mushroom house</figcaption></figure>
-      <figure class="tile-placeholder art"><figcaption>Guitar</figcaption></figure>
-      <figure class="tile-placeholder art"><figcaption>Stone floor tile</figcaption></figure>
-    </div>
-  </section>
+    <article>
+      <h3>A baker on the iPad's GPU</h3>
+      <p>Normal, ambient occlusion, curvature, thickness, height and ID maps traced with Metal's ray tracing. I measured it against a desktop baker studios use: normals 0.1 to 0.4 degrees apart on the sample props. The cage fits itself per vertex, so bolts and plates modelled as separate pieces bake as if they were attached. I also wrote its OBJ reader, which loads a 2-million-triangle file in 0.39 seconds, eight times faster than the system's.</p>
+    </article>
 
-  <section id="about" aria-labelledby="about-title">
-    <h2 id="about-title">About</h2>
-    <p>I'm a game artist and programmer in Sweden. I model and texture game assets, and I build the tools I want to use for it. SlatePaint, my first app, brings a full texturing workflow, from baking to engine export, to the iPad.</p>
+    <article>
+      <h3>Layers that don't run out of memory</h3>
+      <p>Paint layers keep only the 256-pixel tiles you've painted, in shared atlases, and layers you aren't using are compressed to storage when memory gets tight. On a 4 GB iPad that took the limit from 15 painted 2K layers to about 120.</p>
+    </article>
+
+    <article>
+      <h3>Automatic UV unwrapping</h3>
+      <p>Seams placed where they're least likely to be seen, arms and heads cut off at their necks, flattening with LSCM and SLIM, and a packer. On 136 test meshes it fills 74.5% of the texture, against 59% for Blender's Smart UV Project at the same margin.</p>
+    </article>
+
+    <article>
+      <h3>Exporting for engines</h3>
+      <p>Presets that pack channels the way Unreal, Unity and Godot expect, my own DDS encoder for BC1 to BC7, TGA, EXR and layered PSD writers, and a glTF reader and writer. A script opens every export in Blender and checks the maps are wired right.</p>
+    </article>
   </section>
 
   <section id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
-    <p>For work, questions about my apps or anything else: <a href="mailto:antonemanuel.broman@gmail.com">antonemanuel.broman@gmail.com</a></p>
-    <!-- Profiles, when you want them listed: ArtStation, LinkedIn, GitHub. -->
+    <p>Write to me about work, my apps or anything else: <a href="mailto:antonemanuel.broman@gmail.com">antonemanuel.broman@gmail.com</a></p>
   </section>
-
-  <footer>© 2026 Anton Broman · <a href="slatepaint/">SlatePaint</a> · <a href="support/">Support</a> · <a href="privacy/">Privacy</a></footer>
 </main>
+
+<footer>
+  <p>© 2026 Anton Broman · <a href="slatepaint/">SlatePaint</a> · <a href="press/">Press</a> · <a href="support/">Support</a> · <a href="privacy/">Privacy</a></p>
+</footer>
+
+<script src="home.js?v=2" defer></script>
 </body>
 </html>
