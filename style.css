@@ -46,6 +46,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 .shot { margin: 0 0 8px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface);
         aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
 .shot img { width: 100%; height: auto; border-radius: 12px; display: block; }
+.shot.has-image { border: 0; background: none; aspect-ratio: auto; }
 .facts { width: 100%; border-collapse: collapse; font-size: 16px; }
 .facts th, .facts td { text-align: left; vertical-align: top; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .facts th { font-weight: 600; width: 38%; padding-right: 16px; }
