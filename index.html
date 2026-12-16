@@ -26,14 +26,16 @@
 <body>
 <nav class="site-nav" aria-label="Site">
 <a class="home" href="./">Anton Broman</a>
-<span class="sections"><a href="#art">Art</a><a href="#slatepaint">SlatePaint</a><a href="#code">Programming</a><a href="#about">About</a><a href="#contact">Contact</a></span>
+<span class="sections"><a href="#art">Art</a><a href="#slatepaint">SlatePaint</a><a href="#code">Programming</a><a href="#about">About me</a><a href="#contact">Contact</a></span>
 </nav>
 <main>
 <header class="intro">
 <div class="intro-text">
 <h1>Anton Broman</h1>
 <p class="role">Environment artist and programmer, Stockholm</p>
-<p>I model, sculpt and texture props and scenes for games. I also write the software for that work, and lately most of my time has gone into <a href="slatepaint/">SlatePaint</a>, an app for baking and painting game textures on an iPad. It comes out on the App Store on 26 January 2027.</p>
+<p>My day to day job is freelancing as a generalist game developer.</p>
+<p>On my off days and during weekends I have been working on my first application, designed from the ground up for Apple iPads: <a href="slatepaint/">SlatePaint</a>, an app for baking and texturing PBR textures on the iPad.</p>
+<p>It comes out on the App Store on 26 January 2027.</p>
 <p class="links"><a href="https://www.artstation.com/attomannen" rel="me">Art on ArtStation</a><a href="#code">Programming</a><a href="https://www.linkedin.com/in/antonbroman/" rel="me">LinkedIn</a><a href="#contact">Contact</a></p>
 </div>
 <figure class="viewport">
@@ -43,7 +45,7 @@
 </div>
 <div class="toggles" data-group="mat" aria-label="Material"><button type="button" data-mat="0" aria-pressed="true">Rusted iron</button><button type="button" data-mat="1" aria-pressed="false">Painted wood</button><button type="button" data-mat="2" aria-pressed="false">Gold</button><button type="button" data-mat="3" aria-pressed="false">Stone</button></div>
 <div class="toggles small" data-group="view" aria-label="Channel"><button type="button" data-view="0" aria-pressed="true">Lit</button><button type="button" data-view="1" aria-pressed="false">Base color</button><button type="button" data-view="2" aria-pressed="false">Roughness</button><button type="button" data-view="3" aria-pressed="false">Metallic</button><button type="button" data-view="4" aria-pressed="false">Normal</button></div>
-<figcaption>Four materials written as a WebGL shader, the way SlatePaint&#x27;s generators build them: noise, cells and a height that tilts the normal. The light follows your pointer.</figcaption>
+<figcaption>Four materials written as a WebGL shader, similar to SlatePaint: noise, cells and a height that tilts the normal.</figcaption>
 </figure>
 </header>
 
@@ -65,9 +67,12 @@
 
 <section id="slatepaint" aria-labelledby="slatepaint-title">
 <h2 id="slatepaint-title"><img class="app-icon" src="images/slatepaint-icon.png?v=ee99d44d" alt="" width="40" height="40">SlatePaint</h2>
-<p>A texture painting app for iPad. You bring a low poly and a high poly, bake the mesh maps on the iPad&#x27;s GPU, paint base color, roughness, metal, height and four more channels in layers with Apple Pencil, and export for Unreal, Unity, Godot or glTF. Free to try on your own models; one purchase unlocks clean exports. Out 26 January 2027.</p>
-<figure class="wide"><img src="images/props.jpg?v=98f6e897" alt="A radio, a bronze bust, a chest, a brass lantern and a camera, textured in SlatePaint." width="1800" height="1012" loading="lazy"><figcaption>Free CC0 models, textured in SlatePaint for its App Store page.</figcaption></figure>
-<div class="shots"><img src="images/shot-paint.jpg?v=93cfd365" alt="Painting a chest with layers and smart materials." width="1300" height="860" loading="lazy"><img src="images/shot-bake.jpg?v=3dacad8b" alt="The Bake tab with a crate and its mesh map bakers." width="1300" height="860" loading="lazy"><img src="images/shot-export.jpg?v=4295a2a7" alt="The export sheet with engine presets." width="1300" height="860" loading="lazy"></div>
+<p>A texture painting app for iPad. You import your own models, bake the mesh maps, with support for ray-traced baking.</p>
+<p>Albedo, Roughness, Metal, Height and four more channels in layers with Apple Pencil, and export for Unreal, Unity, Godot or glTF.</p>
+<p>Free to try on your own models; one purchase unlocks clean exports.</p>
+<p>Out 26 January 2027.</p>
+<figure class="wide"><img src="images/props.jpg?v=6e56f452" alt="The ten sample models that come with SlatePaint: a flight helmet, a robot, a camera, a boombox, a backpack, a shop front, a crate, a barrel, a rock and a material ball." width="1800" height="1012" loading="lazy"><figcaption>The samples in the app, each baked and textured in SlatePaint.</figcaption></figure>
+<div class="shots"><img src="images/shot-paint.jpg?v=2606d9ef" alt="Painting the flight helmet with layers and smart materials." width="1300" height="860" loading="lazy"><img src="images/shot-bake.jpg?v=844564e0" alt="The Bake tab with the backpack and its mesh map bakers." width="1300" height="860" loading="lazy"><img src="images/shot-export.jpg?v=096e21b7" alt="The export sheet with engine presets, over the crate." width="1300" height="860" loading="lazy"></div>
 <p><a class="go" href="slatepaint/">More about SlatePaint</a> <a class="go" href="press/">Press kit</a></p>
 </section>
 
@@ -75,33 +80,43 @@
 <h2 id="code-title">Programming</h2>
 <p>Most of what I&#x27;ve written lately is inside SlatePaint, in Swift, Metal and a little C. Some parts I&#x27;m happy with:</p>
 <article>
-<h3>A baker on the iPad&#x27;s GPU</h3>
-<p>Normal, ambient occlusion, curvature, thickness, height and ID maps traced with Metal&#x27;s ray tracing. I measured it against a desktop baker studios use: normals 0.1 to 0.4 degrees apart on the sample props. The cage fits itself per vertex, so bolts and plates modelled as separate pieces bake as if they were attached. I also wrote its OBJ reader, which loads a 2-million-triangle file in 0.39 seconds, eight times faster than the system&#x27;s.</p>
+<h3>Baking through the iPad&#x27;s GPU and ray-traced baking</h3>
+<p>Normal, ambient occlusion, curvature, thickness, height and ID maps traced with Metal&#x27;s ray tracing.</p>
+<p>I measured it against a desktop baker studios use: normals 0.1 to 0.4 degrees apart on the sample props.</p>
+<p>The cage fits itself per vertex, so floaters and high poly details modelled as separate pieces bake normally.</p>
+<p>I also wrote its OBJ reader due to the system&#x27;s not being optimized for 3D texturing use, on average being eight times faster than the standard one.</p>
 </article>
 <article>
 <h3>Layers that don&#x27;t run out of memory</h3>
-<p>Paint layers keep only the 256-pixel tiles you&#x27;ve painted, in shared atlases, and layers you aren&#x27;t using are compressed to storage when memory gets tight. On a 4 GB iPad that took the limit from 15 painted 2K layers to about 120.</p>
+<p>Paint layers keep only the 256-pixel tiles you&#x27;ve painted, in shared atlases, and layers you aren&#x27;t using are compressed to storage when memory gets tight.</p>
+<p>On a 4 GB iPad that took the limit from around a dozen painted 2K layers to well above 100 layers, without impacting the quality too much.</p>
 </article>
 <article>
 <h3>Automatic UV unwrapping</h3>
-<p>Seams placed where they&#x27;re least likely to be seen, arms and heads cut off at their necks, flattening with LSCM and SLIM, and a packer. On 136 test meshes it fills 74.5% of the texture, against 59% for Blender&#x27;s Smart UV Project at the same margin.</p>
+<p>Seams placed where they&#x27;re least likely to be seen, arms and heads cut off at their necks, flattening with LSCM and SLIM, and a packer.</p>
+<p>I created this mostly for being able to quickly assess the apps different features surrounding UV space textures and UV dependant materials/generators.</p>
 </article>
 <article>
 <h3>Exporting for engines</h3>
-<p>Presets that pack channels the way Unreal, Unity and Godot expect, my own DDS encoder for BC1 to BC7, TGA, EXR and layered PSD writers, and a glTF reader and writer. A script opens every export in Blender and checks the maps are wired right.</p>
+<p>Presets that pack channels the way Unreal, Unity and Godot expect, TGA, EXR and layered PSD writers, and a glTF reader and writer.</p>
+<p>A big part of my own work through the exporting went to be able to support direct exporting of DDS textures with support for BC1 to BC7 compression settings.</p>
 </article>
 
 </section>
 
 <section id="about" aria-labelledby="about-title">
-<h2 id="about-title">About</h2>
-<p>I&#x27;m Anton Broman, an environment artist and programmer in Stockholm. I model, sculpt, bake and texture props and scenes for games, and I write the tools I&#x27;d like to have for that work. The biggest of them is SlatePaint, which I design, program and publish on my own.</p>
+<h2 id="about-title">About me</h2>
+<p>I am interested in all kinds of game development, which is the main reason for why I have been studying game art.</p>
+<p>Which I am under an active hiatus for the coming year, I wanted to focus on developing my own program and work full-time.</p>
+<p>Outside game development and work overall I really enjoy being out in the forests and taking long enjoyable walks through out.</p>
+<p>Having grown up surrounded by nature it was no wonder that my passion around game art has boiled down to environment art.</p>
 
 </section>
 
 <section id="contact" aria-labelledby="contact-title">
 <h2 id="contact-title">Contact</h2>
 <p>Write to me about work, my apps or anything else.</p>
+<p>You can also contact me if you are interested in testing SlatePaint for your audience or personal use.</p>
 <dl class="reach"><dt>Email</dt><dd><a href="mailto:antonemanuel.broman@gmail.com">antonemanuel.broman@gmail.com</a></dd><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/antonbroman/" rel="me">linkedin.com/in/antonbroman</a></dd><dt>ArtStation</dt><dd><a href="https://www.artstation.com/attomannen" rel="me">artstation.com/attomannen</a></dd></dl>
 </section>
 </main>
